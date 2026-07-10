@@ -2,7 +2,7 @@ import argparse
 import sys
 
 
-STAGE_CHOICES = ["1", "2", "3", "4", "all"]
+STAGE_CHOICES = ["1", "2", "3", "4", "all", "export"]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -15,7 +15,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--stage",
         choices=STAGE_CHOICES,
         default="all",
-        help="Which stage to run. 'all' runs stages 1-4 in order. Default: all.",
+        help="Which stage to run. 'all' runs stages 1-4 in order (does not include "
+        "'export', F5's CSV export, which is invoked explicitly). Default: all.",
     )
     parser.add_argument(
         "--phase",
@@ -63,6 +64,10 @@ def run_stage(stage: str, args: argparse.Namespace) -> None:
         from rcip.stages import stage4_scoring
 
         stage4_scoring.run(args)
+    elif stage == "export":
+        from rcip import export_csv
+
+        export_csv.run(args)
     else:
         raise ValueError(f"Unknown stage: {stage}")
 

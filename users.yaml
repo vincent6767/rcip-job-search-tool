@@ -1,0 +1,11 @@
+# One entry per user. Adding a third user should only mean adding an entry here --
+# no code changes (see spec.md "Two users" section).
+users:
+  vincent:
+    resume_path: "D:\\Claude Root Folder\\Master Resume\\Vincent Resume - Master.pdf"
+    target_titles: ["Technical Program Manager", "Product Manager", "TPM"]
+    min_salary: 50000 # CAD/year
+  stany:
+    resume_path: "D:\\Claude Root Folder\\Master Resume\\Stany Sari Resume - Master.pdf"
+    target_titles: ["Administrator", "Assistant", "Line Cook"]
+    min_salary: 24000 # CAD/year

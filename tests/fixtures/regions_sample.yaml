@@ -1,0 +1,15 @@
+regions:
+  - id: west_kootenay
+    name: West Kootenay
+    province: BC
+    phase: 1
+    url: "https://westkootenayimmigration.ca/"
+    employer_list_url: "https://westkootenayimmigration.ca/designated-employers/"
+    intake_status: unknown
+    notes: "Sample fixture region for tests."
+  - id: north_okanagan_shuswap
+    name: North Okanagan-Shuswap
+    province: BC
+    phase: 1
+    url: "https://rcipnorthokanaganshuswap.com/"
+    notes: "Sample fixture region for tests."

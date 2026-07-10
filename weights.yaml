@@ -1,0 +1,9 @@
+# Stage 4 scoring weights. Must sum to 1.0 (validated at load time in src/rcip/config.py).
+# location and work_authorization are weighted higher because they're closer to eligibility
+# gates for the RCIP/LMIA strategy than "nice to have more of" -- see spec.md Stage 4.
+weights:
+  location: 0.30
+  work_authorization: 0.30
+  title: 0.15
+  skills_fit: 0.15
+  salary: 0.10

@@ -4,8 +4,8 @@ from pathlib import Path
 
 from rcip.adapters import fetch_employers_for_region
 from rcip.adapters import north_okanagan_shuswap, west_kootenay  # noqa: F401 -- registers adapters
-from rcip.config import RegionConfig
 from rcip.db.connection import get_connection
+from rcip.db.queries import load_regions_from_db
 from rcip.runlog import log_run
 
 OUTPUT_PATH = "data/stage2_employers.json"
@@ -20,25 +20,9 @@ UPSERT_SQL = """
 """
 
 
-def _load_regions_from_db(conn, phase: int | None, province: str | None) -> list[RegionConfig]:
-    query = (
-        "SELECT id, name, province, phase, url, employer_list_url, intake_status, notes "
-        "FROM regions WHERE 1=1"
-    )
-    params: list = []
-    if phase is not None:
-        query += " AND phase = ?"
-        params.append(phase)
-    if province is not None:
-        query += " AND province = ?"
-        params.append(province)
-    rows = conn.execute(query, params).fetchall()
-    return [RegionConfig(**dict(row)) for row in rows]
-
-
 def run(args: argparse.Namespace) -> None:
     conn = get_connection()
-    regions = _load_regions_from_db(conn, args.phase, args.province)
+    regions = load_regions_from_db(conn, args.phase, args.province)
 
     status_counts = {"ok": 0, "not_implemented": 0, "failed": 0}
     added_total = 0

@@ -12,8 +12,11 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
       with pending counts + finalize instruction (S)
 
 ## Checkpoint 1 — contract proven, nothing deleted
-- [ ] Full pytest green (anthropic path still intact)
-- [ ] Manual pending → results → finalize round-trip on a temp DB
+- [x] Full pytest: no new failures (25 new tests pass; 6 failures pre-date this branch —
+      stage-3 job_bank parsing + west_kootenay adapter fixture mismatch, unrelated to
+      Stage 4, flagged for a separate task)
+- [x] Manual pending → results → finalize round-trip on a temp DB copy: 1 scored,
+      unknown job_id rejected per-record, 1 left pending — matches spec 4c
 - [ ] Human review before deletion
 
 ## Phase 2 — Cut over

@@ -44,8 +44,19 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
       First calibrate run: 10/10 in range, baseline recorded in the yaml (S)
 
 ## Phase 4 — Proof
-- [ ] Task 7: Full skill run on Phase 1 (BC); shortlist diff vs v1; update CLAUDE.md
-      (v2 model + fix stale "no code" claim) (S)
+- [x] Task 7: Full skill run, invoked fresh (`/rcip-job-search` in a new session) — 14
+      regions, 266 employers, 215 jobs, 52 pending skills_fit/user; scored 40/user
+      (40-job cap), 12/user left pending; finalize 0 rejected for both users; CSV export
+      40 rows/user. Updated `CLAUDE.md` (v2 execution model + fixed stale "no code"
+      claim). Shortlist diff vs. the pre-run snapshot: the two previous #1 entries
+      (construction project manager / administrative assistant) correctly dropped off
+      because Stage 3 marked them `status='removed'` (soft-delete working as designed,
+      not a regression). Flagged, not fixed: all 52 newly-discovered jobs came from the
+      `job_bank` source with `job_description_text` containing only "City (Province).
+      $wage" (job_sources/job_bank.py:68 only captures location+salary from the listing
+      page, never fetches the full posting) — skills_fit for this batch was necessarily
+      title-only per the no-JD rule. Worth a follow-up task if Job Bank stays a primary
+      source. (S)
 
 ## Checkpoint — complete
-- [ ] All acceptance criteria met; zero API spend possible; ready for merge review
+- [x] All acceptance criteria met; zero API spend possible; ready for merge review

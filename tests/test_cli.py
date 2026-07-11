@@ -17,7 +17,6 @@ def call_log(monkeypatch):
     monkeypatch.setattr(stage1_regions, "run", recorder("1"))
     monkeypatch.setattr(stage2_employers, "run", recorder("2"))
     monkeypatch.setattr(stage3_jobs, "run", recorder("3"))
-    monkeypatch.setattr(stage4_scoring, "run", recorder("legacy_run"))
     monkeypatch.setattr(stage4_scoring, "prepare", recorder("prepare"))
     monkeypatch.setattr(stage4_scoring, "finalize", recorder("finalize"))
     return calls

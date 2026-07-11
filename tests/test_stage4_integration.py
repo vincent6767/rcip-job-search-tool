@@ -1,8 +1,15 @@
+"""Stage 4 end-to-end behavior through the v2 flow: prepare -> synthesized skills_fit
+results (standing in for the rcip-job-search skill's in-session scoring) -> finalize.
+The behavioral assertions predate v2 and must survive it: per-user score divergence,
+the work-authorization gate outranking a better title match, rerun-scores-nothing, and
+--user scoping."""
+
 import argparse
 import json
 
 import pytest
 
+from rcip import handoff
 from rcip.config import UserConfig
 from rcip.db.connection import get_connection
 from rcip.stages import stage4_scoring
@@ -23,30 +30,37 @@ FAKE_USERS = {
 }
 
 
-def make_args(user=None):
-    return argparse.Namespace(user=user, phase=None, province=None, force_refresh=False)
+def make_args(user=None, skills_fit_results=None):
+    return argparse.Namespace(
+        user=user,
+        phase=None,
+        province=None,
+        force_refresh=False,
+        skills_fit_results=skills_fit_results,
+    )
+
+
+def _fake_skills_fit(job_title):
+    """Mirrors the old fake API scorer: managerial titles fit Vincent's resume well,
+    everything else moderately."""
+    if "Program" in job_title or "Manager" in job_title:
+        return 85.0, "Strong overlap in program management experience."
+    return 55.0, "Some transferable customer-facing skills."
 
 
 @pytest.fixture
-def skills_fit_call_log(monkeypatch):
-    calls = []
-
-    def fake_score_skills_fit(resume_text, job_title, job_description_text):
-        calls.append(job_title)
-        if "Program" in job_title or "Manager" in job_title:
-            return 85.0, "Strong overlap in program management experience."
-        return 55.0, "Some transferable customer-facing skills."
-
-    monkeypatch.setattr(stage4_scoring, "score_skills_fit", fake_score_skills_fit)
-    return calls
-
-
-@pytest.fixture
-def isolated_env(tmp_path, monkeypatch, skills_fit_call_log):
+def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("RCIP_DB_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-fake-for-tests")
     monkeypatch.setattr(stage4_scoring, "load_users", lambda: dict(FAKE_USERS))
-    monkeypatch.setattr(stage4_scoring, "OUTPUT_PATH_TEMPLATE", str(tmp_path / "stage4_scored_{user}.json"))
+    monkeypatch.setattr(
+        stage4_scoring, "OUTPUT_PATH_TEMPLATE", str(tmp_path / "stage4_scored_{user}.json")
+    )
+    monkeypatch.setattr(
+        stage4_scoring, "SHORTLIST_PATH_TEMPLATE", str(tmp_path / "shortlist_{user}.md")
+    )
+    monkeypatch.setattr(
+        handoff, "PENDING_PATH_TEMPLATE", str(tmp_path / "skills_fit_pending_{user}.json")
+    )
 
     conn = get_connection()
     conn.execute(
@@ -93,12 +107,44 @@ def isolated_env(tmp_path, monkeypatch, skills_fit_call_log):
     return tmp_path
 
 
+def _run_v2_flow(tmp_path, user=None):
+    """Drives prepare -> results synthesis -> finalize for the given user (or all).
+    Returns the number of jobs scored across users this pass -- 0 when no pending files
+    were emitted, which is how rerun-scores-nothing is observed in v2."""
+    stage4_scoring.prepare(make_args(user=user))
+
+    users = [user] if user else list(FAKE_USERS)
+    scored = 0
+    for name in users:
+        pending_path = tmp_path / f"skills_fit_pending_{name}.json"
+        if not pending_path.exists():
+            continue
+        pending = json.loads(pending_path.read_text(encoding="utf-8"))
+        results = {
+            "user": name,
+            "results": [
+                {
+                    "job_id": job["job_id"],
+                    "skills_fit": _fake_skills_fit(job["job_title"])[0],
+                    "rationale": _fake_skills_fit(job["job_title"])[1],
+                }
+                for job in pending["jobs"]
+            ],
+        }
+        results_path = tmp_path / f"skills_fit_results_{name}.json"
+        results_path.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
+        stage4_scoring.finalize(make_args(user=name, skills_fit_results=str(results_path)))
+        scored += len(results["results"])
+        pending_path.unlink()  # consumed; a rerun must emit a fresh one to score again
+    return scored
+
+
 def _read_output(tmp_path, user):
-    return json.loads((tmp_path / f"stage4_scored_{user}.json").read_text())
+    return json.loads((tmp_path / f"stage4_scored_{user}.json").read_text(encoding="utf-8"))
 
 
 def test_stage4_scores_both_users_differently(isolated_env):
-    stage4_scoring.run(make_args())
+    _run_v2_flow(isolated_env)
 
     vincent_rows = _read_output(isolated_env, "vincent")
     stany_rows = _read_output(isolated_env, "stany")
@@ -135,7 +181,7 @@ def test_stage4_work_authorization_gate_can_outrank_a_better_title_match(isolate
     conn.commit()
     conn.close()
 
-    stage4_scoring.run(make_args(user="stany"))
+    _run_v2_flow(isolated_env, user="stany")
     stany_rows = _read_output(isolated_env, "stany")
 
     cook_row = next(r for r in stany_rows if r["title"] == "Line Cook")
@@ -149,23 +195,17 @@ def test_stage4_work_authorization_gate_can_outrank_a_better_title_match(isolate
     assert tpm_row["score"] > cook_row["score"]
 
 
-def test_stage4_rerun_makes_no_duplicate_llm_calls(isolated_env, skills_fit_call_log):
-    stage4_scoring.run(make_args())
-    first_call_count = len(skills_fit_call_log)
-    assert first_call_count == 4  # 2 jobs x 2 users
+def test_stage4_rerun_scores_nothing(isolated_env):
+    first_pass = _run_v2_flow(isolated_env)
+    assert first_pass == 4  # 2 jobs x 2 users
 
-    stage4_scoring.run(make_args())
-    assert len(skills_fit_call_log) == first_call_count  # nothing new scored on rerun
+    second_pass = _run_v2_flow(isolated_env)
+    assert second_pass == 0  # no pending files emitted, so nothing was (re)scored
 
 
 def test_stage4_user_flag_scopes_to_one_user(isolated_env):
-    stage4_scoring.run(make_args(user="vincent"))
+    _run_v2_flow(isolated_env, user="vincent")
 
     assert (isolated_env / "stage4_scored_vincent.json").exists()
     assert not (isolated_env / "stage4_scored_stany.json").exists()
-
-
-def test_stage4_missing_api_key_fails_fast(isolated_env, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with pytest.raises(SystemExit):
-        stage4_scoring.run(make_args())
+    assert not (isolated_env / "skills_fit_pending_stany.json").exists()

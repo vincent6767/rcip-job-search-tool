@@ -20,14 +20,20 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
 - [ ] Human review before deletion
 
 ## Phase 2 — Cut over
-- [ ] Task 4: Delete API path (`llm_client.py`, `scoring/skills_fit.py`,
+- [x] Task 4: Delete API path (`llm_client.py`, `scoring/skills_fit.py`,
       `tests/test_skills_fit.py`, `anthropic` dep, env vars) + rework
       `test_stage4_integration.py` to prepare→results→finalize, keeping: per-user score
       divergence, work-auth gate, rerun-scores-nothing, `--user` scoping (M)
 
 ## Checkpoint 2 — v2 engine only
-- [ ] Full pytest green with `anthropic` uninstalled
-- [ ] `--stage all` on real DB ends at prepare with sensible counts
+- [x] Full pytest green with `anthropic` uninstalled (123 passed; same 6 pre-existing
+      stage-2/3 parser failures); `grep -ri anthropic` → zero hits
+- [ ] `--stage all` on real DB ends at prepare — BLOCKED by a pre-existing stage-3 bug:
+      `DELETE FROM jobs` for postings removed at the source violates the
+      `scored_jobs.job_id` FK once a scored job disappears (stage3_jobs.py:70-74).
+      Needs a product decision: cascade-delete scored history vs soft-delete
+      (status='removed'). Stages 1-2 ran clean (14 regions, 266 employers); Stage 4
+      prepare verified separately on the real DB (short-circuits, 79 total).
 
 ## Phase 3 — The skill (T5 ∥ T6)
 - [ ] Task 5: `.claude/skills/rcip-job-search/SKILL.md` — orchestration steps, guardrails,

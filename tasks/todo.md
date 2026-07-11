@@ -28,12 +28,11 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
 ## Checkpoint 2 — v2 engine only
 - [x] Full pytest green with `anthropic` uninstalled (123 passed; same 6 pre-existing
       stage-2/3 parser failures); `grep -ri anthropic` → zero hits
-- [ ] `--stage all` on real DB ends at prepare — BLOCKED by a pre-existing stage-3 bug:
-      `DELETE FROM jobs` for postings removed at the source violates the
-      `scored_jobs.job_id` FK once a scored job disappears (stage3_jobs.py:70-74).
-      Needs a product decision: cascade-delete scored history vs soft-delete
-      (status='removed'). Stages 1-2 ran clean (14 regions, 266 employers); Stage 4
-      prepare verified separately on the real DB (short-circuits, 79 total).
+- [x] `--stage all` on real DB ends at prepare with sensible counts: 14 regions,
+      266 employers, 163 jobs, 84 pending skills_fit per user, exit 0. (Required
+      fixing a pre-existing stage-3 FK crash first — Vincent chose soft-delete:
+      postings gone from their source are marked status='removed', scoring history
+      survives, Stage 4 excludes them; commit c9c7ab7 with 5 tests.)
 
 ## Phase 3 — The skill (T5 ∥ T6)
 - [ ] Task 5: `.claude/skills/rcip-job-search/SKILL.md` — orchestration steps, guardrails,

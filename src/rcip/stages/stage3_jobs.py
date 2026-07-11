@@ -68,8 +68,14 @@ def run(args: argparse.Namespace) -> None:
 
                 with conn:
                     if removed_stable_ids:
+                        # Soft-delete, never DELETE: scored_jobs rows reference jobs
+                        # (FK), and scoring history must survive a posting vanishing.
+                        # Stage 4 excludes 'removed' jobs from scoring and outputs; a
+                        # reappearing stable_id is resurrected by the upsert's
+                        # status='seen'.
                         conn.executemany(
-                            "DELETE FROM jobs WHERE employer_id = ? AND stable_id = ?",
+                            "UPDATE jobs SET status = 'removed' "
+                            "WHERE employer_id = ? AND stable_id = ?",
                             [(employer_id, sid) for sid in removed_stable_ids],
                         )
                     for job, job_status in classified:

@@ -43,12 +43,13 @@ UPSERT_SCORED_JOB_SQL = """
 def _jobs_needing_scoring(conn, user: str) -> list:
     # "new" and "unscored seen" jobs both just mean: no scored_jobs row for this
     # (job, user) pair yet -- a job already scored is skipped regardless of its
-    # jobs.status, and a skills_fit failure leaves no row so it's retried next run.
+    # jobs.status, and a job whose skills_fit result never arrived has no row so it's
+    # retried next run. 'removed' jobs (gone from their source) are never worth scoring.
     return conn.execute(
         """
         SELECT jobs.* FROM jobs
         LEFT JOIN scored_jobs ON scored_jobs.job_id = jobs.id AND scored_jobs.user = ?
-        WHERE scored_jobs.id IS NULL
+        WHERE scored_jobs.id IS NULL AND jobs.status != 'removed'
         """,
         (user,),
     ).fetchall()
@@ -110,12 +111,17 @@ def _score_one_job(
 
 
 def _write_user_output(conn, user_config: UserConfig) -> list[dict]:
+    # Joining jobs drops 'removed' postings from the output/shortlist -- their scoring
+    # history stays in scored_jobs, but a job gone from its source isn't actionable.
     rows = [
         dict(row)
         for row in conn.execute(
-            "SELECT title, company, city, remote, region, job_url, score, score_breakdown, "
-            "salary, salary_estimated, work_authorization, rationale, source "
-            "FROM scored_jobs WHERE user = ? ORDER BY score DESC",
+            "SELECT scored_jobs.title, company, city, remote, region, scored_jobs.job_url, "
+            "score, score_breakdown, salary, salary_estimated, work_authorization, "
+            "rationale, scored_jobs.source "
+            "FROM scored_jobs JOIN jobs ON jobs.id = scored_jobs.job_id "
+            "WHERE scored_jobs.user = ? AND jobs.status != 'removed' "
+            "ORDER BY score DESC",
             (user_config.name,),
         ).fetchall()
     ]

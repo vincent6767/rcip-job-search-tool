@@ -5,7 +5,7 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
 ## Phase 1 — Handoff boundary (old API path still intact)
 - [x] Task 1: Stage 4 prepare — `handoff.py` (trim_jd, write_pending_file) + prepare path
       in `stage4_scoring.py` + `tests/test_stage4_prepare.py` (M)
-- [ ] Task 2: Stage 4 finalize — `read_results_file` validation + finalize path
+- [x] Task 2: Stage 4 finalize — `read_results_file` validation + finalize path
       (recompute deterministic sub-scores, combine, upsert, outputs, run log) +
       `tests/test_stage4_finalize.py` (M)
 - [ ] Task 3: CLI wiring — `--skills-fit-results` flag; `--stage all` stops after prepare

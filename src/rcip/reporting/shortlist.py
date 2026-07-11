@@ -38,5 +38,5 @@ def generate_shortlist_markdown(user: str, scored_jobs: list[dict]) -> str:
 def write_shortlist(user: str, scored_jobs: list[dict], output_path: str) -> None:
     content = generate_shortlist_markdown(user, scored_jobs)
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(content)

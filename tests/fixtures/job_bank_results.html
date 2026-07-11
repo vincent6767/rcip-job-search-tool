@@ -1,19 +1,77 @@
 <!DOCTYPE html>
+<!-- Mirrors the real Job Bank search-results markup as fetched 2026-07-11 (card
+     structure: a.resultJobItem > h3.title > span.noctitle, ul > li.date/.business/
+     .location/.salary). Three cards on purpose:
+       1. business matches the searched employer (kept via fuzzy match)
+       2. no li.business at all (kept; attribution falls back to the searched employer)
+       3. business is an unrelated national employer (must be filtered out -- the
+          misattribution Job Bank's keyword search causes)
+     Reused by tests searching for "Nelson Toyota", "Doane Grant Thornton", and
+     "Some Employer" -- only card 2 survives all three. -->
 <html lang="en">
-<head><title>Job Search - Job Bank</title></head>
+<head><title>Job Search Results - Job Bank</title></head>
 <body>
-<nav><a href="/jobsearch/">Job Search</a> <a href="/">Home</a></nav>
 <main>
-  <ul class="resultList">
-    <li class="resultJobItem">
-      <a href="/jobsearch/jobposting/38291045">Service Advisor</a>
-      <p>Nelson Toyota - Nelson, BC</p>
-    </li>
-    <li class="resultJobItem">
-      <a href="/jobsearch/jobposting/38291099">Parts Counter Person</a>
-      <p>Nelson Toyota - Nelson, BC</p>
-    </li>
-  </ul>
+  <div id="ajaxupdateform">
+    <article>
+      <a class="resultJobItem" href="/jobsearch/jobposting/11111111;jsessionid=AB12CD34EF56.jobsearch77?source=searchresults" id="ajaxupdateform:result:0">
+        <h3 class="title">
+          <span class="noctitle">Service Advisor</span>
+        </h3>
+        <ul class="list-unstyled">
+          <li class="date">July 2, 2026</li>
+          <li class="business">Nelson Toyota</li>
+          <li class="location">
+            <span aria-hidden="true" class="fas fa-map-marker-alt"></span>
+            <span class="wb-inv">Location</span>
+            Nelson (BC)
+          </li>
+          <li class="salary">
+            <span aria-hidden="true" class="fa fa-dollar"></span>
+            Salary
+						$28.00 hourly
+          </li>
+        </ul>
+      </a>
+    </article>
+    <article>
+      <a class="resultJobItem" href="/jobsearch/jobposting/22222222;jsessionid=AB12CD34EF56.jobsearch77?source=searchresults" id="ajaxupdateform:result:1">
+        <h3 class="title">
+          <span class="flag"><span class="telework">Hybrid</span></span>
+          <span class="noctitle">Parts Counter Person</span>
+        </h3>
+        <ul class="list-unstyled">
+          <li class="date">June 28, 2026</li>
+          <li class="location">
+            <span aria-hidden="true" class="fas fa-map-marker-alt"></span>
+            <span class="wb-inv">Location</span>
+            Castlegar (BC)
+          </li>
+        </ul>
+      </a>
+    </article>
+    <article>
+      <a class="resultJobItem" href="/jobsearch/jobposting/33333333;jsessionid=AB12CD34EF56.jobsearch77?source=searchresults" id="ajaxupdateform:result:2">
+        <h3 class="title">
+          <span class="noctitle">Customer Service Representative</span>
+        </h3>
+        <ul class="list-unstyled">
+          <li class="date">July 1, 2026</li>
+          <li class="business">Bell Canada</li>
+          <li class="location">
+            <span aria-hidden="true" class="fas fa-map-marker-alt"></span>
+            <span class="wb-inv">Location</span>
+            Toronto (ON)
+          </li>
+          <li class="salary">
+            <span aria-hidden="true" class="fa fa-dollar"></span>
+            Salary
+						$24.50 hourly
+          </li>
+        </ul>
+      </a>
+    </article>
+  </div>
 </main>
 </body>
 </html>

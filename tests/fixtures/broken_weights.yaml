@@ -1,0 +1,6 @@
+weights:
+  location: 0.30
+  work_authorization: 0.30
+  title: 0.15
+  skills_fit: 0.15
+  salary: 0.20 # deliberately makes the total 1.10, should fail validation

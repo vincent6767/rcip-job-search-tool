@@ -1,0 +1,11 @@
+regions:
+  - id: west_kootenay
+    name: West Kootenay
+    province: BC
+    phase: 1
+    url: "https://westkootenayimmigration.ca/"
+  - id: west_kootenay
+    name: West Kootenay Duplicate
+    province: BC
+    phase: 1
+    url: "https://westkootenayimmigration.ca/duplicate"

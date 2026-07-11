@@ -1,0 +1,159 @@
+# RCIP region registry (Stage 1 input). Hardcoded/human-maintained per spec.md Stage 1 --
+# these community URLs rarely change, so this is not scraped live.
+#
+# `phase` controls rollout scoping (see spec.md "Phased rollout"): phase 1 = BC (testbed),
+# phase 2 = Alberta/Manitoba/Saskatchewan, phase 3 = remaining provinces.
+#
+# Sourced via live web research during planning/build (2026-07-10). IRCC selected 14 RCIP
+# communities across 6 provinces on 2025-01-30. URLs for phase 2/3 communities and any
+# `employer_list_url` not explicitly confirmed are flagged in `notes` for verification when
+# that phase's Stage 2 adapters are actually built -- per the plan, only Phase 1 (BC) gets
+# adapters in this build; phase 2/3 entries exist so `--phase`/`--province` scoping and the
+# adapter registry's `not_implemented` fallback have real data to work against.
+regions:
+  # --- Phase 1: British Columbia (testbed) ---
+  - id: west_kootenay
+    name: West Kootenay
+    province: BC
+    phase: 1
+    url: "https://westkootenayimmigration.ca/"
+    employer_list_url: "https://westkootenayimmigration.ca/designated-employers/"
+    intake_status: unknown
+    notes: >
+      Plain HTML employer list grouped by sector heading, no per-employer careers URLs.
+      2026 priority-sector list excludes gas stations, fast food, and law firms (added
+      Business/Finance/Administration). Community recommendation intake reopened
+      2026-04-07 per site content found during research; exact current intake window not
+      independently verified here -- confirm on the live site before relying on it.
+
+  - id: north_okanagan_shuswap
+    name: North Okanagan-Shuswap
+    province: BC
+    phase: 1
+    url: "https://rcipnorthokanaganshuswap.com/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: >
+      Employer list is published as a dated PDF reissued roughly monthly (8+ distinct
+      dated versions found spanning May 2025-March 2026), not a fixed URL -- the Stage 2
+      adapter must discover the current PDF link from the site's index page rather than
+      hardcoding a filename (see spec.md Stage 2 / build plan Task 10).
+
+  - id: peace_liard
+    name: Peace Liard
+    province: BC
+    phase: 1
+    url: "https://www.nebcimmigration.ca/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: >
+      Northeast BC RCIP (Community Futures Peace Liard); covers Fort St. John, Dawson
+      Creek, Chetwynd, Tumbler Ridge, Taylor, Pouce Coupe, Hudson's Hope, Fort Nelson.
+      Found during Stage 1 data-population research (not part of the original 2-community
+      BC assumption) -- exists here as `phase: 1` for data completeness/accuracy, but has
+      NO Stage 2 adapter in this build (see src/rcip/adapters -- only west_kootenay and
+      north_okanagan_shuswap are implemented); Stage 2 will correctly log it as
+      `not_implemented` and skip it rather than silently omitting it from the region list.
+      Exact employer-list page URL/format not yet confirmed -- needed before an adapter
+      can be built for it.
+
+  # --- Phase 2: Alberta, Manitoba, Saskatchewan ---
+  - id: claresholm
+    name: Claresholm
+    province: AB
+    phase: 2
+    url: "https://claresholm-rcip.ca/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Launched 2025-04-29. 25km boundary incl. Granum and Stavely. URL/format for build-time verification."
+
+  - id: moose_jaw
+    name: Moose Jaw
+    province: SK
+    phase: 2
+    url: "https://rcip.mjchamber.com/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Administered via Moose Jaw & District Chamber of Commerce. URL/format for build-time verification."
+
+  - id: steinbach
+    name: Steinbach
+    province: MB
+    phase: 2
+    url: "https://steinbachedc.com/rcip/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Administered via Steinbach Economic Development Corporation. URL/format for build-time verification."
+
+  - id: altona_rhineland
+    name: Altona/Rhineland
+    province: MB
+    phase: 2
+    url: "https://ared-rpga.com/immigration/rcip/"
+    employer_list_url: "https://ared-rpga.com/immigration/rcip-employers/"
+    intake_status: unknown
+    notes: "Eligible job offers must be within Town of Altona or Municipality of Rhineland."
+
+  - id: brandon
+    name: Brandon
+    province: MB
+    phase: 2
+    url: "https://economicdevelopmentbrandon.com/rcip/rcip"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "25km boundary around Brandon incl. Brandon Hills, Chater, Cornwallis, Riverdale. URL/format for build-time verification."
+
+  # --- Phase 3: remaining provinces (Ontario, Nova Scotia) ---
+  - id: north_bay
+    name: North Bay
+    province: "ON"
+    phase: 3
+    url: "https://nbrcip.ca/"
+    employer_list_url: "https://nbrcip.ca/employers/"
+    intake_status: unknown
+    notes: "Boundary: Nipissing District + Parry Sound District + Town of Latchford. Administered with North Bay & District Chamber of Commerce."
+
+  - id: greater_sudbury
+    name: Greater Sudbury
+    province: "ON"
+    phase: 3
+    url: "https://investsudbury.ca/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Site is Sudbury's general economic-development portal, not a dedicated RCIP subdomain -- confirm the actual RCIP page/URL before building an adapter."
+
+  - id: timmins
+    name: Timmins
+    province: "ON"
+    phase: 3
+    url: "https://timminsedc.com/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Site is Timmins Economic Development Corporation's general portal -- confirm the actual RCIP page/URL before building an adapter."
+
+  - id: sault_ste_marie
+    name: Sault Ste. Marie
+    province: "ON"
+    phase: 3
+    url: "https://welcometossm.com/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "URL found via secondary source, not independently browsed -- confirm before building an adapter."
+
+  - id: thunder_bay
+    name: Thunder Bay
+    province: "ON"
+    phase: 3
+    url: "https://gotothunderbay.ca/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "URL found via secondary source, not independently browsed -- confirm before building an adapter. 800+ candidates supported per CBC reporting."
+
+  - id: pictou_county
+    name: Pictou County
+    province: NS
+    phase: 3
+    url: "https://pcrcip.ca/"
+    employer_list_url: null
+    intake_status: unknown
+    notes: "Administered via Pictou County Partnership."

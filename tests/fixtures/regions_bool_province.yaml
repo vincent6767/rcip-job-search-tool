@@ -1,0 +1,6 @@
+regions:
+  - id: north_bay
+    name: North Bay
+    province: ON
+    phase: 3
+    url: "https://nbrcip.ca/"

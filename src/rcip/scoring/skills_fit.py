@@ -46,6 +46,10 @@ def score_skills_fit(
     if text is None:
         raise SkillsFitError("skills_fit API response had no text content")
 
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+
     try:
         parsed = json.loads(text)
         score = float(parsed["score"])

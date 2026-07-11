@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from dotenv import load_dotenv
 
 STAGE_CHOICES = ["1", "2", "3", "4", "all", "export"]
 
@@ -73,6 +74,7 @@ def run_stage(stage: str, args: argparse.Namespace) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
     parser = build_parser()
     args = parser.parse_args(argv)
 

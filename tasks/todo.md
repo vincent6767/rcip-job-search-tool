@@ -3,7 +3,7 @@
 See `tasks/plan.md` for full task descriptions, acceptance criteria, and verification.
 
 ## Phase 1 — Handoff boundary (old API path still intact)
-- [ ] Task 1: Stage 4 prepare — `handoff.py` (trim_jd, write_pending_file) + prepare path
+- [x] Task 1: Stage 4 prepare — `handoff.py` (trim_jd, write_pending_file) + prepare path
       in `stage4_scoring.py` + `tests/test_stage4_prepare.py` (M)
 - [ ] Task 2: Stage 4 finalize — `read_results_file` validation + finalize path
       (recompute deterministic sub-scores, combine, upsert, outputs, run log) +

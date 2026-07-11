@@ -2,6 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
+from rcip import handoff
 from rcip.config import UserConfig, load_users, load_weights
 from rcip.db.connection import get_connection
 from rcip.llm_client import MissingApiKeyError, get_client
@@ -129,6 +130,59 @@ def _write_user_output(conn, user_config: UserConfig) -> list[dict]:
     with open(output_path, "w") as f:
         json.dump(rows, f, indent=2)
     return rows
+
+
+def _scoped_users(args: argparse.Namespace) -> dict[str, UserConfig]:
+    users = load_users()
+    if args.user is not None:
+        if args.user not in users:
+            raise ValueError(f"Unknown user '{args.user}' (see users.yaml)")
+        users = {args.user: users[args.user]}
+    return users
+
+
+def prepare(args: argparse.Namespace) -> None:
+    """Stage 4 prepare (v2): emits skills_fit_pending_<user>.json for the skill to score
+    in-session. A resume extraction failure propagates and hard-stops the whole run --
+    scoring against a missing resume would silently produce garbage for every job."""
+    users = _scoped_users(args)
+    conn = get_connection()
+
+    for user_config in users.values():
+        resume = extract_resume(user_config.resume_path, conn)
+        jobs_to_score = _jobs_needing_scoring(conn, user_config.name)
+
+        if not jobs_to_score:
+            output_rows = _write_user_output(conn, user_config)
+            write_shortlist(
+                user_config.name, output_rows, SHORTLIST_PATH_TEMPLATE.format(user=user_config.name)
+            )
+            log_run(conn, stage="4-prepare", counts={"user": user_config.name, "jobs_pending": 0})
+            print(
+                f"[stage 4] {user_config.name}: nothing new to score -- "
+                f"regenerated outputs ({len(output_rows)} total)"
+            )
+            continue
+
+        pending_path = handoff.write_pending_file(
+            user_config.name, resume.raw_text, jobs_to_score
+        )
+        log_run(
+            conn,
+            stage="4-prepare",
+            counts={"user": user_config.name, "jobs_pending": len(jobs_to_score)},
+        )
+        print(
+            f"[stage 4] {user_config.name}: {len(jobs_to_score)} jobs pending skills_fit "
+            f"-> {pending_path}"
+        )
+        print(
+            f"[stage 4] next: score {pending_path} in a Claude Code session, then run: "
+            f"python run_pipeline.py --stage 4 --user {user_config.name} "
+            f"--skills-fit-results {handoff.RESULTS_PATH_TEMPLATE.format(user=user_config.name)}"
+        )
+
+    conn.close()
 
 
 def run(args: argparse.Namespace) -> None:

@@ -39,8 +39,9 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
       40-job/user/run cap, 113 lines. (The empty-pending invocation check is deferred to
       Task 7's rerun — 84 real jobs are currently pending, and a new project skill only
       loads in a fresh session.) (S)
-- [ ] Task 6: `tests/calibration/calibration.yaml` (~10 fixtures, wide expected ranges,
-      embedded fixture resume) + calibrate mode in SKILL.md, no DB writes (S)
+- [x] Task 6: `tests/calibration/calibration.yaml` (10 fixtures incl. no-JD, off-domain,
+      near-perfect; embedded fixture resume) + calibrate mode in SKILL.md, no DB writes.
+      First calibrate run: 10/10 in range, baseline recorded in the yaml (S)
 
 ## Phase 4 — Proof
 - [ ] Task 7: Full skill run on Phase 1 (BC); shortlist diff vs v1; update CLAUDE.md

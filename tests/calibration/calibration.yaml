@@ -1,0 +1,121 @@
+# Calibration fixtures for the rcip-job-search skill's in-session skills_fit scoring.
+# Run via `/rcip-job-search calibrate` after any change to the skill's scoring
+# instructions. Ranges are wide ON PURPOSE: they catch "the prompt broke" (inverted
+# scale, everything scored 100, no-JD jobs scored confidently) -- not two-point drift.
+# If a run fails a range and the judgment seems defensible, discuss before widening;
+# record any adjustment and its reason in the `why` field. Baselined 2026-07-11 (all
+# ten in range on the first run).
+
+resume: |
+  Jordan Reyes — Technical Program Manager
+  Summary: 8 years driving cross-functional software delivery in SaaS and cloud
+  platforms. Led programs spanning 4-6 engineering teams (30-50 engineers), owning
+  roadmap, risk, and stakeholder communication up to VP level.
+  Experience:
+  - Senior TPM, Cloudline Software (2021-2025): ran migration of a monolith to
+    microservices across 5 teams; cut release cycle from 6 weeks to 1. Built program
+    dashboards (Jira, SQL, Looker). Managed vendor integrations and API partner launches.
+  - Program Manager, Northbay SaaS (2018-2021): owned B2B onboarding platform program;
+    coordinated engineering, design, and support; wrote PRDs and ran sprint ceremonies.
+  - Software Developer, Metrik Apps (2015-2018): full-stack JavaScript/Python; built
+    REST APIs and internal tooling.
+  Skills: program management, agile/scrum, roadmapping, risk management, stakeholder
+  management, Jira, SQL, Python (working), REST APIs, OKRs, vendor management.
+  Education: BSc Computer Science.
+
+jobs:
+  - id: cal-01
+    job_title: "Technical Program Manager"
+    employer_name: "Harborview Software Inc."
+    job_description_text: >
+      Lead cross-functional programs across 4 engineering teams building our cloud
+      analytics platform. Own delivery timelines, risk registers, and executive
+      stakeholder updates. Requirements: 5+ years technical program management in
+      SaaS/cloud, agile delivery, Jira, strong written communication. Nice to have:
+      SQL, prior software engineering background.
+    expected: [75, 100]
+    why: Near-perfect match — same title, same domain, every listed requirement is on the resume.
+
+  - id: cal-02
+    job_title: "Product Manager, Platform"
+    employer_name: "Kettle Creek Systems"
+    job_description_text: >
+      Define and prioritize the roadmap for our developer platform. Write PRDs,
+      run discovery with enterprise customers, work daily with engineering leads.
+      Requirements: 4+ years product or program management in B2B software; API
+      product experience preferred.
+    expected: [55, 90]
+    why: Adjacent role — PM vs TPM, but B2B software, PRDs, and API experience all match.
+
+  - id: cal-03
+    job_title: "Project Manager"
+    employer_name: "Granite Ridge Construction Ltd."
+    job_description_text: >
+      Manage commercial construction projects from permitting through occupancy.
+      Requirements: 5+ years construction project management, knowledge of BC building
+      codes, PMP preferred, site supervision experience, read architectural drawings.
+    expected: [15, 55]
+    why: Title token matches but the domain (construction, codes, site work) shares almost nothing with SaaS TPM work. Generic PM process skills keep it off the floor.
+
+  - id: cal-04
+    job_title: "Line Cook"
+    employer_name: "Silverwood Bistro"
+    job_description_text: >
+      Prepare menu items to spec during service. Requirements: 2+ years commercial
+      kitchen experience, FOODSAFE Level 1, able to lift 25kg, evening availability.
+    expected: [0, 25]
+    why: No overlap at all — this anchors the bottom of the scale.
+
+  - id: cal-05
+    job_title: "Technical Program Manager"
+    employer_name: "Fog Lake Digital"
+    job_description_text: null
+    expected: [30, 70]
+    why: Perfect title but NO job description — must be scored conservatively (mid-range, wide) and the rationale must say the JD is missing. A score of 90+ here means the no-JD rule broke.
+
+  - id: cal-06
+    job_title: "Administrative Assistant"
+    employer_name: "Valley Health Clinic"
+    job_description_text: >
+      Front-desk scheduling, patient records filing, phone triage, supply ordering.
+      Requirements: 1+ year office administration, typing 50wpm, MS Office.
+    expected: [5, 40]
+    why: Organizational skills transfer weakly; otherwise unrelated seniority and domain.
+
+  - id: cal-07
+    job_title: "Engineering Manager"
+    employer_name: "Tidewater Cloud Co."
+    job_description_text: >
+      Manage a team of 8 backend engineers building our multi-tenant SaaS platform.
+      Own delivery, hiring, and performance. Requirements: 3+ years engineering
+      management, prior hands-on software development, agile delivery experience.
+    expected: [40, 80]
+    why: Adjacent leadership in the right domain; dev background and agile match, but people-management of engineers is not on the resume.
+
+  - id: cal-08
+    job_title: "Data Analyst"
+    employer_name: "Prairie Metrics Ltd."
+    job_description_text: >
+      Build dashboards and ad-hoc analyses for operations. Requirements: strong SQL,
+      Looker or Tableau, stakeholder reporting; Python preferred.
+    expected: [25, 65]
+    why: Partial hard-skill overlap (SQL, Looker, Python, reporting) but it's a different craft at a different level.
+
+  - id: cal-09
+    job_title: "Store Manager - Retail"
+    employer_name: "Nelson Outfitters"
+    job_description_text: >
+      Run daily retail operations: staffing, scheduling, inventory, merchandising,
+      customer escalations. Requirements: 3+ years retail management.
+    expected: [5, 45]
+    why: Generic management transfers a little; domain, tools, and seniority ladder are all different.
+
+  - id: cal-10
+    job_title: "Senior Software Developer"
+    employer_name: "Basin Apps Inc."
+    job_description_text: >
+      Hands-on senior IC role: design and ship features in a TypeScript/Node stack,
+      review code, mentor juniors. Requirements: 6+ years recent professional software
+      development, deep TypeScript, production ownership.
+    expected: [20, 60]
+    why: Real but stale dev background (ended 2018, JS/Python not deep TypeScript); the resume is a program-management story now. Scoring this 80+ means keyword matching, not judgment.

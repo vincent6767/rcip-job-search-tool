@@ -8,7 +8,7 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
 - [x] Task 2: Stage 4 finalize — `read_results_file` validation + finalize path
       (recompute deterministic sub-scores, combine, upsert, outputs, run log) +
       `tests/test_stage4_finalize.py` (M)
-- [ ] Task 3: CLI wiring — `--skills-fit-results` flag; `--stage all` stops after prepare
+- [x] Task 3: CLI wiring — `--skills-fit-results` flag; `--stage all` stops after prepare
       with pending counts + finalize instruction (S)
 
 ## Checkpoint 1 — contract proven, nothing deleted

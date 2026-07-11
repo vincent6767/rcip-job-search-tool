@@ -35,8 +35,10 @@ See `tasks/plan.md` for full task descriptions, acceptance criteria, and verific
       survives, Stage 4 excludes them; commit c9c7ab7 with 5 tests.)
 
 ## Phase 3 — The skill (T5 ∥ T6)
-- [ ] Task 5: `.claude/skills/rcip-job-search/SKILL.md` — orchestration steps, guardrails,
-      40-job/user/run cap, <150 lines (S)
+- [x] Task 5: `.claude/skills/rcip-job-search/SKILL.md` — orchestration steps, guardrails,
+      40-job/user/run cap, 113 lines. (The empty-pending invocation check is deferred to
+      Task 7's rerun — 84 real jobs are currently pending, and a new project skill only
+      loads in a fresh session.) (S)
 - [ ] Task 6: `tests/calibration/calibration.yaml` (~10 fixtures, wide expected ranges,
       embedded fixture resume) + calibrate mode in SKILL.md, no DB writes (S)
 

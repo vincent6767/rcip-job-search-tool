@@ -25,6 +25,15 @@ def build_search_url(employer_name: str) -> str:
     return f"{JOB_BANK_SEARCH_URL}?searchstring={quote(employer_name)}"
 
 
+def canonical_posting_url(url: str) -> str:
+    """Strips the per-fetch ;jsessionid path parameter and the tracking query string
+    from a Job Bank posting URL. The URL is the job's stable_id, so without this the
+    same posting resurfaces as a "new" job on every rerun (36 of 84 active jobs in a
+    real run were such duplicates)."""
+    url = re.sub(r";jsessionid=[^?#]*", "", url)
+    return url.split("?", 1)[0]
+
+
 def _text(tag) -> str:
     if tag is None:
         return ""
@@ -48,7 +57,7 @@ def parse_jobs(html: str, employer_name: str, region_id: str) -> list[Job]:
         if business and fuzz.token_set_ratio(business, employer_name) < EMPLOYER_MATCH_THRESHOLD:
             continue
 
-        url = urljoin(JOB_BANK_ORIGIN, href)
+        url = canonical_posting_url(urljoin(JOB_BANK_ORIGIN, href))
         if url in seen_urls:
             continue
         seen_urls.add(url)

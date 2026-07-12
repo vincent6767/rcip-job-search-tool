@@ -45,6 +45,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Scope Stage 4 scoring / shortlist / CSV export to a single user "
         "(see users.yaml). Default: all configured users.",
     )
+    parser.add_argument(
+        "--skills-fit-results",
+        type=str,
+        default=None,
+        help="Path to a skills_fit results file (written by the rcip-job-search skill). "
+        "Runs Stage 4 finalize for --user instead of prepare. Only valid with "
+        "--stage 4 and --user.",
+    )
     return parser
 
 
@@ -64,7 +72,13 @@ def run_stage(stage: str, args: argparse.Namespace) -> None:
     elif stage == "4":
         from rcip.stages import stage4_scoring
 
-        stage4_scoring.run(args)
+        # v2: skills_fit is scored in a Claude Code session (see spec.md). Without a
+        # results file, Stage 4 emits the pending file and stops -- by design it cannot
+        # complete scoring headlessly.
+        if args.skills_fit_results:
+            stage4_scoring.finalize(args)
+        else:
+            stage4_scoring.prepare(args)
     elif stage == "export":
         from rcip import export_csv
 
@@ -77,6 +91,12 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.skills_fit_results is not None:
+        if args.stage != "4":
+            parser.error("--skills-fit-results is only valid with --stage 4")
+        if args.user is None:
+            parser.error("--skills-fit-results requires --user (one results file per user)")
 
     stages = ["1", "2", "3", "4"] if args.stage == "all" else [args.stage]
     for stage in stages:

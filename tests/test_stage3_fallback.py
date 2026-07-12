@@ -46,6 +46,31 @@ def test_job_bank_build_search_url_encodes_employer_name():
     assert "searchstring=Nelson%20Toyota" in url
 
 
+def test_job_bank_urls_are_canonicalized():
+    """Job Bank hrefs embed a per-fetch ;jsessionid path parameter and a tracking query
+    string. The raw URL is the job's stable_id, so leaving them in duplicates the same
+    posting on every rerun (36 of 84 active jobs in a real run were such dupes)."""
+    jobs = job_bank.parse_jobs(JOB_BANK_RESULTS_HTML, employer_name="Nelson Toyota", region_id="west_kootenay")
+    assert jobs
+    for job in jobs:
+        assert "jsessionid" not in job.job_url
+        assert "?" not in job.job_url
+
+
+def test_job_bank_same_posting_with_new_session_id_dedups():
+    def page(session_id):
+        return f"""
+        <a class="resultJobItem" href="/jobsearch/jobposting/99887766;jsessionid={session_id}?source=searchresults">
+          <h3 class="title"><span class="noctitle">Service Advisor</span></h3>
+          <ul><li class="business">Nelson Toyota</li></ul>
+        </a>"""
+
+    html = page("AAAA.jobsearch11") + page("BBBB.jobsearch22")
+    jobs = job_bank.parse_jobs(html, employer_name="Nelson Toyota", region_id="west_kootenay")
+    assert len(jobs) == 1
+    assert jobs[0].job_url == "https://www.jobbank.gc.ca/jobsearch/jobposting/99887766"
+
+
 @responses.activate
 def test_fallback_uses_careers_page_when_it_has_jobs(conn):
     _mock_robots("nelsontoyota.example.com")
